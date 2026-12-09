@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ArrowRight, Mail, Sparkles, Code2, Cpu } from 'lucide-react';
+import { ArrowRight, Mail, Sparkles } from 'lucide-react';
 import { Github, Linkedin } from './BrandIcons';
 import heroPortrait from '../assets/hero-portrait.jpg';
 
@@ -171,16 +171,6 @@ export default function Hero({ isReady = true }) {
                 className="hero-portrait-img"
               />
               <div className="hero-portrait-vignette" aria-hidden="true" />
-            </div>
-
-            {/* Floating Liquid Glass Pills */}
-            <div className="hero-float-pill hero-float-pill-top">
-              <Code2 size={14} />
-              <span>Full Stack</span>
-            </div>
-            <div className="hero-float-pill hero-float-pill-bottom">
-              <Cpu size={14} />
-              <span>AI &amp; Vision</span>
             </div>
           </div>
         </div>

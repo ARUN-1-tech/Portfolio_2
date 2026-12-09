@@ -24,7 +24,8 @@ export default function Contact() {
   const [errors, setErrors] = useState({});
   const [copiedField, setCopiedField] = useState(null);
   const [selectedTopic, setSelectedTopic] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [submitState, setSubmitState] = useState(null); // null | 'success' | 'error'
 
   const quickTopics = [
     'Full-Stack Role',
@@ -69,7 +70,7 @@ export default function Contact() {
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: '' }));
     }
-    if (submitted) setSubmitted(false);
+    if (submitState) setSubmitState(null);
   };
 
   const validate = () => {
@@ -89,24 +90,48 @@ export default function Contact() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const buildMailtoHref = () => {
+    const { name, email, subject, message } = formData;
+    const mailtoSubject = encodeURIComponent(subject || 'Portfolio Inquiry');
+    const bodyTemplate = `Hi Arun,\n\n${message}\n\nBest regards,\n${name}\nEmail: ${email}`;
+    return `mailto:moorthyarun2007@gmail.com?subject=${mailtoSubject}&body=${encodeURIComponent(bodyTemplate)}`;
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (validate()) {
-      const { name, email, subject, message } = formData;
-      const mailtoSubject = encodeURIComponent(subject);
+    if (!validate() || isSending) return;
 
-      const bodyTemplate = `Hi Arun,
+    setIsSending(true);
+    setSubmitState(null);
 
-${message}
+    try {
+      const response = await fetch('https://formsubmit.co/ajax/moorthyarun2007@gmail.com', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          _subject: formData.subject,
+          message: formData.message,
+          _template: 'table',
+        }),
+      });
 
-Best regards,
-${name}
-Email: ${email}`;
-
-      const mailtoBody = encodeURIComponent(bodyTemplate);
-      setSubmitted(true);
-
-      window.location.href = `mailto:moorthyarun2007@gmail.com?subject=${mailtoSubject}&body=${mailtoBody}`;
+      const data = await response.json();
+      if (response.ok && (data.success === 'true' || data.success === true)) {
+        setSubmitState('success');
+        setFormData({ name: '', email: '', subject: '', message: '' });
+        setSelectedTopic('');
+      } else {
+        setSubmitState('error');
+      }
+    } catch {
+      setSubmitState('error');
+    } finally {
+      setIsSending(false);
     }
   };
 
@@ -310,16 +335,33 @@ Email: ${email}`;
               {errors.message && <span className="form-error">{errors.message}</span>}
             </div>
 
-            {submitted && (
+            {submitState === 'success' && (
               <div className="contact-success-banner">
                 <CheckCircle2 size={18} />
-                <span>Opening your email client with the prepared message!</span>
+                <span>Message sent! Thank you for reaching out — Arun will reply shortly.</span>
               </div>
             )}
 
-            <button type="submit" className="btn btn-primary contact-submit-btn">
-              <Send size={18} /> Send Message
-            </button>
+            {submitState === 'error' && (
+              <div className="contact-error-banner">
+                <span>
+                  Direct send failed. You can{' '}
+                  <a href={buildMailtoHref()} className="contact-fallback-link">
+                    open your email app
+                  </a>{' '}
+                  or email moorthyarun2007@gmail.com directly.
+                </span>
+              </div>
+            )}
+
+            <div className="contact-submit-row">
+              <button type="submit" className="btn btn-primary contact-submit-btn" disabled={isSending}>
+                <Send size={18} /> {isSending ? 'Sending...' : 'Send Message'}
+              </button>
+              <a href={buildMailtoHref()} className="btn btn-secondary contact-mailto-btn">
+                <Mail size={16} /> Open Email App
+              </a>
+            </div>
           </form>
         </div>
       </div>
