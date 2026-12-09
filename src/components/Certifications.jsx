@@ -386,11 +386,11 @@ export default function Certifications() {
         isOpen={isFolderOpen}
         onClose={() => setIsFolderOpen(false)}
         title="All Certificates"
-        subtitle="Remaining verified certifications, hackathons & memberships"
-        count={remainingItems.length}
+        subtitle="Complete collection of verified certifications, hackathons & memberships"
+        count={filteredItems.length}
         gridClassName="mid-cert-grid folder-cert-grid"
       >
-        {remainingItems.map(item => (
+        {filteredItems.map(item => (
           <MidCertCard
             key={item.id}
             item={item}

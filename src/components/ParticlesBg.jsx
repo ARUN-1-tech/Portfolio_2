@@ -57,13 +57,9 @@ export default function ParticlesBg() {
       }
 
       draw() {
-        // Read theme and update color dynamic check
-        const theme = document.documentElement.getAttribute('data-theme');
-        const color = theme === 'light' ? 'rgba(0, 168, 204, 0.45)' : 'rgba(0, 242, 254, 0.45)';
-        
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        ctx.fillStyle = color;
+        ctx.fillStyle = 'rgba(200, 115, 75, 0.42)';
         ctx.fill();
       }
     }
@@ -92,9 +88,7 @@ export default function ParticlesBg() {
 
     const animate = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      
-      const theme = document.documentElement.getAttribute('data-theme');
-      const lineColor = theme === 'light' ? '0, 168, 204' : '0, 242, 254';
+      const lineColor = '168, 96, 62';
 
       particles.forEach((p) => {
         p.update();

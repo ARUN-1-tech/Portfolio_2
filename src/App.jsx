@@ -16,7 +16,6 @@ import useScrollReveal from './hooks/useScrollReveal';
 import Lenis from 'lenis';
 
 export default function App() {
-  const [theme, setTheme] = useState('dark');
   const [activeSection, setActiveSection] = useState('hero');
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -52,11 +51,9 @@ export default function App() {
     };
   }, []);
 
-  // Initialize theme
+  // Initialize unified dark theme & loader screen
   useEffect(() => {
-    const savedTheme = localStorage.getItem('theme') || 'dark';
-    setTheme(savedTheme);
-    document.documentElement.setAttribute('data-theme', savedTheme);
+    document.documentElement.setAttribute('data-theme', 'dark');
 
     // Fade out loader screen
     const timer = setTimeout(() => {
@@ -65,13 +62,6 @@ export default function App() {
 
     return () => clearTimeout(timer);
   }, []);
-
-  const toggleTheme = () => {
-    const nextTheme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(nextTheme);
-    document.documentElement.setAttribute('data-theme', nextTheme);
-    localStorage.setItem('theme', nextTheme);
-  };
 
   // Scroll logic for scroll-to-top button & active section highlights
   useEffect(() => {
@@ -131,12 +121,8 @@ export default function App() {
       {/* 3. Custom Inertial Mouse Cursor */}
       <CustomCursor />
 
-      {/* 4. Global Navigation */}
-      <Navbar 
-        activeSection={activeSection} 
-        theme={theme} 
-        toggleTheme={toggleTheme} 
-      />
+      {/* 4. Global Floating Liquid-Glass Navigation */}
+      <Navbar activeSection={activeSection} />
 
       {/* 5. Main Portfolio Content Sections */}
       <main>

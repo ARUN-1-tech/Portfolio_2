@@ -5,51 +5,29 @@
   --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-body: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-  /* Theme variables - Default Dark */
-  --bg-base: 240 25% 4%;
-  --bg-surface: 240 20% 7%;
-  --bg-card: 240 18% 10%;
-  --border-color: 240 15% 15%;
-  --text-primary: 0 0% 100%;
-  --text-secondary: 240 5% 80%;
-  --text-muted: 240 5% 60%;
+  /* Theme variables - Unified 3rd-Pic Palette (#020403, #5F2E1B, #1A2324, #141413) */
+  --bg-base: 150 33% 1%;             /* #020403 */
+  --bg-surface: 60 3% 8%;            /* #141413 */
+  --bg-card: 186 16% 12%;            /* #1A2324 */
+  --border-color: 186 14% 20%;
+  --text-primary: 30 15% 96%;
+  --text-secondary: 30 8% 82%;
+  --text-muted: 180 6% 60%;
   
-  --accent-glow: 180 100% 50%;       /* Neon Cyan */
-  --accent-secondary: 275 100% 65%;  /* Neon Purple */
-  --accent-glow-rgb: 0, 242, 254;
-  --accent-secondary-rgb: 191, 85, 236;
+  --accent-glow: 19 60% 56%;         /* Warm Sienna-Copper highlight from #5F2E1B */
+  --accent-secondary: 17 56% 24%;    /* #5F2E1B Burnt Sienna */
+  --accent-glow-rgb: 208, 118, 76;
+  --accent-secondary-rgb: 95, 46, 27;
   
-  --glass-bg: rgba(14, 16, 28, 0.42);
-  --glass-bg-elevated: rgba(20, 24, 42, 0.56);
-  --glass-border: rgba(255, 255, 255, 0.12);
-  --glass-specular: rgba(255, 255, 255, 0.24);
-  --glass-glow: rgba(0, 242, 254, 0.14);
-  --shadow-color: rgba(0, 0, 0, 0.55);
+  --glass-bg: rgba(20, 20, 19, 0.58);          /* #141413 */
+  --glass-bg-elevated: rgba(26, 35, 36, 0.72); /* #1A2324 */
+  --glass-border: rgba(255, 255, 255, 0.11);
+  --glass-specular: rgba(255, 255, 255, 0.22);
+  --glass-glow: rgba(208, 118, 76, 0.16);
+  --shadow-color: rgba(2, 4, 3, 0.78);
   
   --transition-speed: 0.45s;
   --transition-cubic: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-[data-theme="light"] {
-  --bg-base: 220 30% 97%;
-  --bg-surface: 220 20% 93%;
-  --bg-card: 0 0% 100%;
-  --border-color: 220 15% 85%;
-  --text-primary: 224 71% 4%;
-  --text-secondary: 220 15% 25%;
-  --text-muted: 220 10% 45%;
-  
-  --accent-glow: 195 100% 45%;       /* Deep Teal/Cyan */
-  --accent-secondary: 260 85% 55%;   /* Medium Purple */
-  --accent-glow-rgb: 0, 168, 204;
-  --accent-secondary-rgb: 123, 31, 162;
-  
-  --glass-bg: rgba(255, 255, 255, 0.52);
-  --glass-bg-elevated: rgba(255, 255, 255, 0.72);
-  --glass-border: rgba(255, 255, 255, 0.75);
-  --glass-specular: rgba(255, 255, 255, 0.95);
-  --glass-glow: rgba(0, 168, 204, 0.08);
-  --shadow-color: rgba(15, 23, 42, 0.1);
 }
 
 /* Base resets */
@@ -71,7 +49,12 @@ html {
 
 body {
   font-family: var(--font-body);
-  background-color: hsl(var(--bg-base));
+  background-color: #020403;
+  background-image:
+    radial-gradient(circle at 15% 18%, rgba(95, 46, 27, 0.24) 0%, transparent 45%),
+    radial-gradient(circle at 85% 30%, rgba(26, 35, 36, 0.55) 0%, transparent 50%),
+    radial-gradient(circle at 50% 85%, rgba(20, 20, 19, 0.85) 0%, transparent 55%);
+  background-attachment: fixed;
   color: hsl(var(--text-secondary));
   overflow-x: hidden;
   line-height: 1.6;
@@ -2797,4 +2780,462 @@ h1, h2, h3, h4, h5, h6 {
 [data-theme="light"] .contact-copy-btn.copied,
 [data-theme="light"] .contact-success-banner {
   color: #15803d;
+}
+
+
+/* ==========================================================================
+   Floating Liquid-Glass Navbar
+   ========================================================================== */
+.navbar-container.floating-navbar {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1140px, calc(100% - 32px));
+  height: 64px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(26, 35, 36, 0.72) 0%, rgba(20, 20, 19, 0.62) 100%);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.2),
+    0 14px 36px -10px rgba(2, 4, 3, 0.85),
+    0 0 24px -8px rgba(95, 46, 27, 0.35);
+  transition: all 0.4s var(--transition-cubic);
+}
+
+.navbar-container.floating-navbar.scrolled {
+  top: 12px;
+  height: 60px;
+  background: linear-gradient(135deg, rgba(26, 35, 36, 0.86) 0%, rgba(20, 20, 19, 0.78) 100%);
+  border-color: rgba(208, 118, 76, 0.28);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.24),
+    0 18px 42px -10px rgba(2, 4, 3, 0.92),
+    0 0 28px -6px rgba(95, 46, 27, 0.45);
+}
+
+.floating-navbar .nav-links {
+  gap: 8px;
+}
+
+.floating-navbar .nav-links a {
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  transition: color 0.25s ease, background 0.25s ease;
+}
+
+.floating-navbar .nav-links a::after {
+  display: none;
+}
+
+.floating-navbar .nav-links a:hover,
+.floating-navbar .nav-links a.active {
+  background: rgba(95, 46, 27, 0.32);
+  color: #fff;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.16);
+}
+
+.nav-cta-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  color: #fff;
+  background: linear-gradient(135deg, rgba(208, 118, 76, 0.9), rgba(95, 46, 27, 0.95));
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 6px 18px -4px rgba(95, 46, 27, 0.65);
+  transition: transform 0.3s var(--transition-cubic), box-shadow 0.3s ease;
+}
+
+.nav-cta-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 10px 24px -4px rgba(208, 118, 76, 0.55);
+}
+
+@media (max-width: 768px) {
+  .nav-cta-pill {
+    display: none;
+  }
+  .navbar-container.floating-navbar {
+    padding: 0 18px;
+  }
+}
+
+/* ==========================================================================
+   Hero 2-Column Layout & Liquid Glassmorphic Cropped B&W Portrait
+   ========================================================================== */
+.hero-grid {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: 50px;
+  padding-top: 90px;
+}
+
+.hero-content {
+  min-height: auto;
+  padding-top: 0;
+}
+
+.hero-visual {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-portrait-aura {
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(95, 46, 27, 0.55) 0%, rgba(26, 35, 36, 0.45) 55%, transparent 75%);
+  filter: blur(55px);
+  animation: portraitAuraPulse 6s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes portraitAuraPulse {
+  0% { transform: scale(0.92); opacity: 0.75; }
+  100% { transform: scale(1.08); opacity: 1; }
+}
+
+.hero-portrait-card {
+  position: relative;
+  width: min(360px, 85vw);
+  aspect-ratio: 4 / 4.8;
+  padding: 14px;
+  border-radius: 36px;
+  background: linear-gradient(145deg, rgba(26, 35, 36, 0.75) 0%, rgba(20, 20, 19, 0.6) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.28),
+    0 28px 65px -15px rgba(2, 4, 3, 0.95),
+    0 0 40px -10px rgba(95, 46, 27, 0.45);
+  transition: transform 0.25s ease-out, box-shadow 0.4s ease;
+  overflow: visible;
+  animation: heroFloat 6s ease-in-out infinite;
+}
+
+@keyframes heroFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+.hero-portrait-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 42px;
+  border: 1px solid rgba(208, 118, 76, 0.28);
+  pointer-events: none;
+}
+
+.hero-portrait-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 26px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #020403;
+}
+
+.hero-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 15%;
+  filter: grayscale(100%) contrast(1.14) brightness(0.94);
+  transition: transform 0.6s var(--transition-cubic), filter 0.5s ease;
+}
+
+.hero-portrait-card:hover .hero-portrait-img {
+  transform: scale(1.04);
+  filter: grayscale(100%) contrast(1.2) brightness(1);
+}
+
+.hero-portrait-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(2, 4, 3, 0.05) 0%,
+    rgba(2, 4, 3, 0.15) 60%,
+    rgba(2, 4, 3, 0.68) 100%
+  );
+  pointer-events: none;
+}
+
+.hero-float-pill {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(26, 35, 36, 0.85), rgba(20, 20, 19, 0.78));
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25), 0 10px 24px rgba(2, 4, 3, 0.7);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fff;
+  z-index: 3;
+}
+
+.hero-float-pill svg {
+  color: hsl(var(--accent-glow));
+}
+
+.hero-float-pill-top {
+  top: 22px;
+  left: -24px;
+  animation: introPillFloat 4.2s ease-in-out infinite alternate;
+}
+
+.hero-float-pill-bottom {
+  bottom: 26px;
+  right: -20px;
+  animation: introPillFloat 4.8s ease-in-out infinite alternate-reverse;
+}
+
+@media (max-width: 960px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 48px;
+    padding-top: 110px;
+    text-align: left;
+  }
+  .hero-visual {
+    order: -1;
+  }
+  .hero-float-pill-top { left: 8px; }
+  .hero-float-pill-bottom { right: 8px; }
+}
+
+/* ==========================================================================
+   Zigzag Minimal Journey Timeline
+   ========================================================================== */
+.zigzag-timeline {
+  position: relative;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.zigzag-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(208, 118, 76, 0.7) 15%,
+    rgba(95, 46, 27, 0.85) 50%,
+    rgba(26, 35, 36, 0.9) 85%,
+    transparent 100%
+  );
+}
+
+.zigzag-item {
+  position: relative;
+  width: 50%;
+  display: flex;
+  align-items: center;
+}
+
+.zigzag-left {
+  align-self: flex-start;
+  padding-right: 42px;
+  justify-content: flex-end;
+}
+
+.zigzag-right {
+  align-self: flex-end;
+  padding-left: 42px;
+  justify-content: flex-start;
+}
+
+.zigzag-node {
+  position: absolute;
+  top: 50%;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #5F2E1B, #1A2324);
+  border: 2px solid hsl(var(--accent-glow));
+  box-shadow: 0 0 18px rgba(208, 118, 76, 0.45);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  transform: translateY(-50%);
+  transition: transform 0.35s var(--transition-cubic), box-shadow 0.35s ease;
+}
+
+.zigzag-left .zigzag-node {
+  right: -19px;
+}
+
+.zigzag-right .zigzag-node {
+  left: -19px;
+}
+
+.zigzag-item:hover .zigzag-node {
+  transform: translateY(-50%) scale(1.14);
+  box-shadow: 0 0 26px rgba(208, 118, 76, 0.7);
+}
+
+.zigzag-connector {
+  position: absolute;
+  top: 50%;
+  width: 24px;
+  height: 2px;
+  background: rgba(208, 118, 76, 0.45);
+  transform: translateY(-50%);
+}
+
+.zigzag-left .zigzag-connector {
+  right: 19px;
+}
+
+.zigzag-right .zigzag-connector {
+  left: 19px;
+}
+
+.zigzag-card {
+  width: 100%;
+  padding: 20px 24px;
+  border-radius: 20px;
+}
+
+.zigzag-card:hover {
+  transform: translateY(-5px);
+}
+
+.zigzag-date {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(95, 46, 27, 0.35);
+  border: 1px solid rgba(208, 118, 76, 0.35);
+  color: hsl(var(--accent-glow));
+  margin-bottom: 10px;
+}
+
+.zigzag-title {
+  font-size: 1.12rem;
+  margin-bottom: 4px;
+  color: hsl(var(--text-primary));
+}
+
+.zigzag-subtitle {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: hsl(var(--text-secondary));
+  margin-bottom: 8px;
+}
+
+.zigzag-summary {
+  font-size: 0.86rem;
+  color: hsl(var(--text-muted));
+  line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+  .zigzag-spine {
+    left: 19px;
+    transform: none;
+  }
+  .zigzag-item {
+    width: 100%;
+    padding-left: 54px;
+    padding-right: 0;
+    justify-content: flex-start;
+  }
+  .zigzag-left .zigzag-node,
+  .zigzag-right .zigzag-node {
+    left: 0;
+    right: auto;
+  }
+  .zigzag-left .zigzag-connector,
+  .zigzag-right .zigzag-connector {
+    left: 38px;
+    right: auto;
+    width: 16px;
+  }
+}
+
+/* ==========================================================================
+   Enhanced Card Styles for Skills, Projects & Certifications
+   ========================================================================== */
+.tech-card {
+  background: linear-gradient(145deg, rgba(26, 35, 36, 0.72) 0%, rgba(20, 20, 19, 0.64) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.tech-icon-wrap {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14);
+}
+
+.tech-card:hover .tech-icon-wrap {
+  background: rgba(95, 46, 27, 0.35);
+  border-color: rgba(208, 118, 76, 0.5);
+  box-shadow: 0 0 20px rgba(208, 118, 76, 0.3);
+}
+
+.project-card {
+  background: linear-gradient(145deg, rgba(26, 35, 36, 0.72) 0%, rgba(20, 20, 19, 0.65) 100%);
+  border-top: 2px solid rgba(208, 118, 76, 0.35);
+}
+
+.project-tag {
+  background: rgba(26, 35, 36, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: hsl(var(--text-secondary));
+}
+
+.project-card:hover .project-tag {
+  border-color: rgba(208, 118, 76, 0.35);
+}
+
+.mid-cert-card {
+  background: linear-gradient(145deg, rgba(26, 35, 36, 0.74) 0%, rgba(20, 20, 19, 0.66) 100%);
+}
+
+.mid-cert-banner {
+  background: #020403;
+}
+
+.mid-cert-badge {
+  background: rgba(20, 20, 19, 0.85);
+  border: 1px solid rgba(208, 118, 76, 0.4);
 }

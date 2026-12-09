@@ -60,7 +60,7 @@ export default function FolderCard({
           <span className="liquid-folder-title">{title}</span>
         </div>
         <span className="liquid-folder-subtitle">
-          View remaining {remainingCount} <ArrowUpRight size={13} />
+          View all items <ArrowUpRight size={13} />
         </span>
       </div>
     </button>

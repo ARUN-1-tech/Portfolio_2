@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 
 export default function CustomCursor() {
   const canvasRef = useRef(null);
@@ -154,21 +154,21 @@ export default function CustomCursor() {
           ctx.fillStyle = `rgba(0, 0, 0, ${this.alpha * 0.85})`;
           ctx.fill();
         } else {
-          // Neon glowing cyan / purple particles in dark mode
+          // Warm burnt-sienna / copper & slate-teal particles matching palette
           const ageRatio = this.life / this.maxLife;
-          const hue = 180 + (1 - ageRatio) * 95; 
-          
+          const hue = 18 + (1 - ageRatio) * 16;
+
           ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-          
+
           if (this.size > 2.5) {
-            ctx.fillStyle = `hsla(${hue}, 100%, 65%, ${this.alpha * 0.12})`;
+            ctx.fillStyle = `hsla(${hue}, 65%, 58%, ${this.alpha * 0.14})`;
             ctx.arc(this.x, this.y, this.size * 2, 0, Math.PI * 2);
             ctx.fill();
             ctx.beginPath();
             ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
           }
-          
-          ctx.fillStyle = `hsla(${hue}, 100%, 60%, ${this.alpha})`;
+
+          ctx.fillStyle = `hsla(${hue}, 68%, 60%, ${this.alpha})`;
           ctx.fill();
         }
       }
@@ -251,17 +251,17 @@ export default function CustomCursor() {
         ctx.fillStyle = 'rgba(0, 0, 0, 0.95)';
         ctx.fill();
       } else {
-        // Neon cyan / purple in dark mode
-        const coreHue = isHovered.current ? 275 : 180;
+        // Warm burnt-sienna / copper core matching palette
+        const coreHue = isHovered.current ? 24 : 18;
 
         ctx.beginPath();
         ctx.arc(cursorCoords.x, cursorCoords.y, coreSize * (isHovered.current ? 3.0 : 2.0), 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(${coreHue}, 100%, 65%, 0.18)`;
+        ctx.fillStyle = `hsla(${coreHue}, 65%, 56%, 0.2)`;
         ctx.fill();
 
         ctx.beginPath();
         ctx.arc(cursorCoords.x, cursorCoords.y, coreSize, 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(${coreHue}, 100%, 60%, 0.95)`;
+        ctx.fillStyle = `hsla(${coreHue}, 70%, 62%, 0.95)`;
         ctx.fill();
       }
 

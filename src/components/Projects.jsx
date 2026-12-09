@@ -213,11 +213,11 @@ export default function Projects() {
         isOpen={isFolderOpen}
         onClose={() => setIsFolderOpen(false)}
         title="All Projects"
-        subtitle="Remaining full-stack & AI engineering projects"
-        count={remainingProjects.length}
+        subtitle="Complete collection of full-stack & AI engineering projects"
+        count={filteredProjects.length}
         gridClassName="projects-grid folder-projects-grid"
       >
-        {remainingProjects.map((project) => (
+        {filteredProjects.map((project) => (
           <ProjectCard key={project.title} project={project} />
         ))}
       </FolderModal>

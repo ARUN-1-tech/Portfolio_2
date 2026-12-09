@@ -1,62 +1,50 @@
 import React from 'react';
+import { Briefcase, Sparkles, Trophy, GraduationCap, BookOpen } from 'lucide-react';
 
 export default function Experience() {
   const milestones = [
     {
-      date: 'Internship',
+      date: 'May 2026',
       title: 'Full Stack Developer Intern',
       subtitle: 'EliteCrows InfoTech, Gobichettipalayam',
-      bullets: [
-        'Served as an intern focusing on Full Stack Web Development.',
-        'Worked with web technologies, building interactive user interfaces and connecting RESTful endpoints.'
-      ]
+      summary: 'Built responsive web interfaces and connected RESTful backend endpoints.',
+      icon: <Briefcase size={16} />,
     },
     {
-      date: 'Present Focus',
-      title: 'Aspiring Full Stack Developer',
-      subtitle: 'Self-Directed Research & Projects',
-      bullets: [
-        'Deepening expertise in Backend engineering (Django, Spring Boot) and modern frontends (React).',
-        'Implementing AI capabilities using sentence transformers and prompt engineering in web environments.'
-      ]
+      date: 'Present',
+      title: 'Full-Stack & AI Builder',
+      subtitle: 'Self-Directed Engineering',
+      summary: 'Architecting Django, Spring Boot & React apps powered by AI & Computer Vision.',
+      icon: <Sparkles size={16} />,
     },
     {
-      date: 'Hackathon Achievements',
-      title: 'Hackathon Winner & Project Developer',
-      subtitle: 'Coding Competitions & Deployments',
-      bullets: [
-        'Won 1st Prize in the BIT Hackathon (₹1500 Cash Prize) for software excellence.',
-        'Won 3rd place in the Attendance Management System Hackathon.',
-        'Built, containerized, and deployed multiple real-world web applications on Vercel and Render.'
-      ]
+      date: '2025 — 2026',
+      title: 'Hackathon Winner',
+      subtitle: 'BIT (1st Prize) & Attendance Hackathon (3rd)',
+      summary: 'Shipped & deployed production-ready prototypes on Vercel and Render.',
+      icon: <Trophy size={16} />,
     },
     {
-      date: '2024 - 2028',
-      title: 'B.E. in Computer Science & Engineering',
-      subtitle: 'Dr. NGP Institute of Technology',
-      bullets: [
-        'Actively pursuing engineering degree with a strong current CGPA of 8.4.',
-        'Hands-on experience developing projects using Django, React, Spring Boot, and REST APIs.'
-      ]
+      date: '2024 — 2028',
+      title: 'B.E. Computer Science & Eng.',
+      subtitle: 'Dr. NGP Institute of Technology • CGPA 8.4',
+      summary: 'Core focus on algorithms, backend systems, and full-stack software design.',
+      icon: <GraduationCap size={16} />,
     },
     {
-      date: '2022 - 2024',
-      title: 'Higher Secondary Schooling',
-      subtitle: 'BAVN Higher Secondary School, Sathy, Erode',
-      bullets: [
-        'Completed higher secondary education with a score of 90% (HSLC).',
-        'Cultivated advanced logical skills and mathematical foundations.'
-      ]
+      date: '2022 — 2024',
+      title: 'Higher Secondary (90%)',
+      subtitle: 'BAVN Higher Secondary School, Sathy',
+      summary: 'Strong analytical foundation in mathematics and computer science.',
+      icon: <BookOpen size={16} />,
     },
     {
-      date: '2012 - 2022',
-      title: 'Secondary Schooling',
-      subtitle: 'Best Matriculation School, Kallippatti, Erode',
-      bullets: [
-        'Completed secondary education with a score of 91% (SSLC).',
-        'Built a strong foundation in analytical subjects and basic sciences.'
-      ]
-    }
+      date: '2012 — 2022',
+      title: 'Secondary Schooling (91%)',
+      subtitle: 'Best Matriculation School, Kallippatti',
+      summary: 'Built core problem-solving skills and early interest in technology.',
+      icon: <BookOpen size={16} />,
+    },
   ];
 
   const handleMouseMove = (e) => {
@@ -71,28 +59,34 @@ export default function Experience() {
   return (
     <section id="experience" className="section container">
       <div className="section-header reveal">
-        <h2>Journey & Milestones</h2>
-        <p>A timeline of my academic background, projects, and achievements</p>
+        <h2>Journey &amp; Milestones</h2>
+        <p>A minimal zigzag timeline of my experience, wins, and education</p>
       </div>
 
-      <div className="timeline-container">
-        {milestones.map((milestone, idx) => (
-          <div key={idx} className="timeline-item reveal">
-            <div className="timeline-marker" />
-            <div className="glass-card timeline-content" onMouseMove={handleMouseMove}>
-              <span className="timeline-date">{milestone.date}</span>
-              <h3 className="timeline-title">{milestone.title}</h3>
-              <h4 className="timeline-subtitle">{milestone.subtitle}</h4>
-              <div className="timeline-desc">
-                <ul>
-                  {milestone.bullets.map((bullet, bIdx) => (
-                    <li key={bIdx}>{bullet}</li>
-                  ))}
-                </ul>
+      <div className="zigzag-timeline">
+        <div className="zigzag-spine" aria-hidden="true" />
+        {milestones.map((milestone, idx) => {
+          const isLeft = idx % 2 === 0;
+          return (
+            <div
+              key={idx}
+              className={`zigzag-item ${isLeft ? 'zigzag-left' : 'zigzag-right'} reveal ${
+                isLeft ? 'reveal-left' : 'reveal-right'
+              }`}
+            >
+              <div className="zigzag-node" aria-hidden="true">
+                {milestone.icon}
+              </div>
+              <div className="zigzag-connector" aria-hidden="true" />
+              <div className="glass-card zigzag-card" onMouseMove={handleMouseMove}>
+                <span className="zigzag-date">{milestone.date}</span>
+                <h3 className="zigzag-title">{milestone.title}</h3>
+                <p className="zigzag-subtitle">{milestone.subtitle}</p>
+                <p className="zigzag-summary">{milestone.summary}</p>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

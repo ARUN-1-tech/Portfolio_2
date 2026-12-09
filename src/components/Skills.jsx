@@ -146,11 +146,11 @@ export default function Skills() {
         isOpen={isFolderOpen}
         onClose={() => setIsFolderOpen(false)}
         title="All Skills"
-        subtitle="Remaining technologies, frameworks & developer tools"
-        count={remainingStacks.length}
+        subtitle="Complete list of technologies, frameworks & developer tools"
+        count={filteredStacks.length}
         gridClassName="tech-grid folder-tech-grid"
       >
-        {remainingStacks.map((tech) => (
+        {filteredStacks.map((tech) => (
           <div
             key={tech.id}
             className="glass-card tech-card"

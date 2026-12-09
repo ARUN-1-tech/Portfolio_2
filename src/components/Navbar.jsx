@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Sun, Moon, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 
-export default function Navbar({ activeSection, theme, toggleTheme }) {
+export default function Navbar({ activeSection }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -29,7 +29,7 @@ export default function Navbar({ activeSection, theme, toggleTheme }) {
     const element = document.getElementById(id);
     if (element) {
       if (window.lenis) {
-        window.lenis.scrollTo(element, { offset: -80, duration: 1.2 });
+        window.lenis.scrollTo(element, { offset: -95, duration: 1.2 });
       } else {
         element.scrollIntoView({ behavior: 'smooth' });
       }
@@ -38,7 +38,7 @@ export default function Navbar({ activeSection, theme, toggleTheme }) {
 
   return (
     <>
-      <header className={`navbar-container ${isScrolled ? 'scrolled' : ''}`}>
+      <header className={`navbar-container floating-navbar ${isScrolled ? 'scrolled' : ''}`}>
         <a href="#hero" className="nav-logo" onClick={(e) => { e.preventDefault(); handleLinkClick('hero'); }}>
           <span className="text-gradient">ARUN</span>
           <span className="nav-logo-dot"></span>
@@ -65,10 +65,17 @@ export default function Navbar({ activeSection, theme, toggleTheme }) {
         </nav>
 
         <div className="nav-actions">
-          {/* Theme toggler */}
-          <button className="theme-toggle" onClick={toggleTheme} aria-label="Toggle theme">
-            {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
-          </button>
+          {/* Hire / Connect quick pill */}
+          <a
+            href="#contact"
+            className="nav-cta-pill"
+            onClick={(e) => {
+              e.preventDefault();
+              handleLinkClick('contact');
+            }}
+          >
+            Let&apos;s Talk
+          </a>
 
           {/* Hamburger menu */}
           <button
@@ -76,7 +83,7 @@ export default function Navbar({ activeSection, theme, toggleTheme }) {
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label="Toggle mobile menu"
           >
-            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
       </header>
