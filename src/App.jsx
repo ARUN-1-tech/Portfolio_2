@@ -10,7 +10,6 @@ import Certifications from './components/Certifications';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import CustomCursor from './components/CustomCursor';
-import ParticlesBg from './components/ParticlesBg';
 import IntroLoader from './components/IntroLoader';
 import useScrollReveal from './hooks/useScrollReveal';
 import Lenis from 'lenis';
@@ -58,7 +57,7 @@ export default function App() {
     // Fade out loader screen
     const timer = setTimeout(() => {
       setLoading(false);
-    }, 2400);
+    }, 1650);
 
     return () => clearTimeout(timer);
   }, []);
@@ -115,10 +114,7 @@ export default function App() {
         <div className="liquid-blob liquid-blob-3" />
       </div>
 
-      {/* 2. Interactive Canvas Particles Background */}
-      <ParticlesBg />
-
-      {/* 3. Custom Inertial Mouse Cursor */}
+      {/* 2. Particle Trail Cursor */}
       <CustomCursor />
 
       {/* 4. Global Floating Liquid-Glass Navigation */}

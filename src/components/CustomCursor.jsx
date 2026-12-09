@@ -1,279 +1,149 @@
 import React, { useEffect, useRef } from 'react';
 
+/**
+ * Smooth particle trail cursor animation matched to the portfolio palette.
+ */
 export default function CustomCursor() {
   const canvasRef = useRef(null);
-  const mouseCoords = useRef({ x: 0, y: 0 });
-  const lastMouseCoords = useRef({ x: 0, y: 0 });
-  const isHovered = useRef(false);
+  const mouse = useRef({ x: -100, y: -100 });
+  const lastMouse = useRef({ x: -100, y: -100 });
   const hasMoved = useRef(false);
-  const isTouchDevice = useRef(false);
-  const currentTheme = useRef(
-    typeof document !== 'undefined'
-      ? document.documentElement.getAttribute('data-theme') || 'dark'
-      : 'dark'
-  );
+  const isHovered = useRef(false);
+  const isTouch = useRef(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
 
-    const handleResize = () => {
+    const resize = () => {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
     };
-    handleResize();
-    window.addEventListener('resize', handleResize);
+    resize();
+    window.addEventListener('resize', resize);
 
-    // Track Theme changes in real-time
-    const updateThemeState = () => {
-      const theme = document.documentElement.getAttribute('data-theme') || 'dark';
-      currentTheme.current = theme;
-      if (canvas) {
-        canvas.style.mixBlendMode = theme === 'light' ? 'normal' : 'screen';
-      }
+    const onTouchStart = () => {
+      isTouch.current = true;
+      canvas.style.display = 'none';
     };
-    updateThemeState();
 
-    const observer = new MutationObserver(() => {
-      updateThemeState();
-    });
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme']
-    });
-
-    const particles = [];
-    const maxParticles = 150;
-
-    // Track mouse coordinates and set initial positions
     const onMouseMove = (e) => {
-      mouseCoords.current = { x: e.clientX, y: e.clientY };
+      mouse.current = { x: e.clientX, y: e.clientY };
       if (!hasMoved.current) {
         hasMoved.current = true;
-        lastMouseCoords.current = { x: e.clientX, y: e.clientY };
-        cursorCoords.x = e.clientX;
-        cursorCoords.y = e.clientY;
+        lastMouse.current = { x: e.clientX, y: e.clientY };
       }
     };
 
-    // Detect touch input and hide the cursor canvas
-    const onTouchStart = () => {
-      isTouchDevice.current = true;
-      if (canvasRef.current) {
-        canvasRef.current.style.display = 'none';
-      }
-    };
-
-    // Check if hovering clickable elements
     const onMouseOver = (e) => {
-      const target = e.target;
-      if (!target) return;
-      const isClickable =
-        target.tagName === 'A' ||
-        target.tagName === 'BUTTON' ||
-        target.closest('a') ||
-        target.closest('button') ||
-        target.closest('.interactive') ||
-        target.classList.contains('btn') ||
-        target.tagName === 'INPUT' ||
-        target.tagName === 'TEXTAREA' ||
-        target.classList.contains('filter-btn') ||
-        target.closest('.filter-btn') ||
-        target.classList.contains('tech-card') ||
-        target.closest('.tech-card') ||
-        target.classList.contains('mid-cert-card') ||
-        target.closest('.mid-cert-card') ||
-        target.classList.contains('project-card') ||
-        target.closest('.project-card') ||
-        target.classList.contains('theme-toggle') ||
-        target.closest('.theme-toggle') ||
-        target.classList.contains('scroll-to-top') ||
-        target.closest('.scroll-to-top');
-
-      isHovered.current = !!isClickable;
+      const t = e.target;
+      if (!t) return;
+      isHovered.current = !!(
+        t.closest('a, button, input, textarea, [role="button"], .glass-card, .tech-card, .mid-cert-card, .project-card')
+      );
     };
 
     window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('mouseover', onMouseOver);
     window.addEventListener('touchstart', onTouchStart, { passive: true });
 
-    // Keep an interpolated cursor position for smooth lag effect
-    const cursorCoords = { x: 0, y: 0 };
+    const particles = [];
+    const maxParticles = 140;
 
-    class Particle {
-      constructor(x, y, isHoveredState) {
+    class TrailParticle {
+      constructor(x, y, vx, vy, hovered) {
         this.x = x;
         this.y = y;
-        
-        const angle = Math.random() * Math.PI * 2;
-        const speed = isHoveredState 
-          ? Math.random() * 2.5 + 0.8
-          : Math.random() * 1.2 + 0.3;
-        
-        this.vx = Math.cos(angle) * speed;
-        this.vy = Math.sin(angle) * speed;
-        
-        if (isHoveredState) {
-          this.vy -= 0.3;
-        }
-
-        this.size = isHoveredState 
-          ? Math.random() * 4.5 + 2.5
-          : Math.random() * 2.5 + 1.2;
-        
-        this.maxLife = isHoveredState ? 35 : 25;
+        this.vx = vx * 0.12 + (Math.random() - 0.5) * 0.9;
+        this.vy = vy * 0.12 + (Math.random() - 0.5) * 0.9 - 0.25;
+        this.size = hovered ? Math.random() * 3.6 + 2.2 : Math.random() * 2.6 + 1.4;
+        this.maxLife = hovered ? 38 : 30;
         this.life = this.maxLife;
-        this.alpha = 1;
+        // Alternate warm copper-sienna (#d0764c) and soft cream/teal highlights
+        this.isWarm = Math.random() > 0.28;
       }
 
       update() {
         this.x += this.vx;
         this.y += this.vy;
-        this.life--;
-        this.alpha = Math.max(0, this.life / this.maxLife);
-        this.size = Math.max(0.1, this.size * 0.95);
+        this.vx *= 0.96;
+        this.vy *= 0.96;
+        this.life -= 1;
+        this.size *= 0.965;
       }
 
-      draw(isLight) {
-        if (this.alpha <= 0) return;
+      draw() {
+        const alpha = Math.max(0, this.life / this.maxLife);
+        if (alpha <= 0 || this.size <= 0.15) return;
+
         ctx.beginPath();
-
-        if (isLight) {
-          // Pure black particles with soft charcoal aura in light mode
-          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-
-          if (this.size > 2.2) {
-            ctx.fillStyle = `rgba(0, 0, 0, ${this.alpha * 0.12})`;
-            ctx.arc(this.x, this.y, this.size * 2, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-          }
-          
-          ctx.fillStyle = `rgba(0, 0, 0, ${this.alpha * 0.85})`;
-          ctx.fill();
-        } else {
-          // Warm burnt-sienna / copper & slate-teal particles matching palette
-          const ageRatio = this.life / this.maxLife;
-          const hue = 18 + (1 - ageRatio) * 16;
-
-          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-
-          if (this.size > 2.5) {
-            ctx.fillStyle = `hsla(${hue}, 65%, 58%, ${this.alpha * 0.14})`;
-            ctx.arc(this.x, this.y, this.size * 2, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-          }
-
-          ctx.fillStyle = `hsla(${hue}, 68%, 60%, ${this.alpha})`;
-          ctx.fill();
-        }
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = this.isWarm
+          ? `rgba(218, 128, 84, ${alpha * 0.9})`
+          : `rgba(148, 184, 186, ${alpha * 0.75})`;
+        ctx.fill();
       }
     }
 
-    let frameId;
-    let spawnTimer = 0;
-
+    let rafId;
     const animate = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      if (isTouchDevice.current || !hasMoved.current) {
-        frameId = requestAnimationFrame(animate);
+      if (isTouch.current || !hasMoved.current) {
+        rafId = requestAnimationFrame(animate);
         return;
       }
 
-      const isLight = currentTheme.current === 'light';
+      const dx = mouse.current.x - lastMouse.current.x;
+      const dy = mouse.current.y - lastMouse.current.y;
+      const dist = Math.hypot(dx, dy);
 
-      // Lerp mouse coordinates to make the inner cursor head drag smoothly
-      cursorCoords.x += (mouseCoords.current.x - cursorCoords.x) * 0.18;
-      cursorCoords.y += (mouseCoords.current.y - cursorCoords.y) * 0.18;
-
-      // Spawn trail particles based on mouse movement speed
-      const dx = mouseCoords.current.x - lastMouseCoords.current.x;
-      const dy = mouseCoords.current.y - lastMouseCoords.current.y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-
-      lastMouseCoords.current = { ...mouseCoords.current };
-
-      if (dist > 0.5) {
-        const numParticles = Math.min(5, Math.floor(dist / 3) + 1);
-        for (let i = 0; i < numParticles; i++) {
-          const ratio = i / numParticles;
-          const px = lastMouseCoords.current.x - dx * ratio;
-          const py = lastMouseCoords.current.y - dy * ratio;
+      if (dist > 0.4) {
+        const steps = Math.min(6, Math.ceil(dist / 4));
+        for (let i = 0; i < steps; i++) {
+          const t = i / steps;
           if (particles.length < maxParticles) {
-            particles.push(new Particle(px, py, isHovered.current));
+            particles.push(
+              new TrailParticle(
+                lastMouse.current.x + dx * t,
+                lastMouse.current.y + dy * t,
+                dx,
+                dy,
+                isHovered.current
+              )
+            );
           }
         }
       }
 
-      spawnTimer++;
-      if (spawnTimer % 2 === 0) {
-        if (particles.length < maxParticles) {
-          const count = isHovered.current ? 2 : 1;
-          for (let i = 0; i < count; i++) {
-            const offsetAngle = Math.random() * Math.PI * 2;
-            const offsetRadius = Math.random() * (isHovered.current ? 12 : 3);
-            const px = cursorCoords.x + Math.cos(offsetAngle) * offsetRadius;
-            const py = cursorCoords.y + Math.sin(offsetAngle) * offsetRadius;
-            particles.push(new Particle(px, py, isHovered.current));
-          }
-        }
-      }
+      lastMouse.current = { ...mouse.current };
 
-      // Render all particles: source-over for black ink in light mode, lighter for glow in dark mode
-      ctx.globalCompositeOperation = isLight ? 'source-over' : 'lighter';
+      ctx.globalCompositeOperation = 'lighter';
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.update();
-        p.draw(isLight);
-        if (p.life <= 0 || p.size <= 0.2) {
+        p.draw();
+        if (p.life <= 0 || p.size <= 0.15) {
           particles.splice(i, 1);
         }
       }
 
-      // Draw the core cursor point and ring
+      // Crisp minimal pointer core
       ctx.globalCompositeOperation = 'source-over';
-      const coreSize = isHovered.current ? 5.5 : 6;
+      ctx.beginPath();
+      ctx.arc(mouse.current.x, mouse.current.y, isHovered.current ? 4.5 : 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(232, 160, 122, 0.95)';
+      ctx.fill();
 
-      if (isLight) {
-        // Deep black core & subtle charcoal ring in light mode
-        ctx.beginPath();
-        ctx.arc(cursorCoords.x, cursorCoords.y, coreSize * (isHovered.current ? 3.0 : 2.0), 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(0, 0, 0, ${isHovered.current ? 0.16 : 0.08})`;
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.arc(cursorCoords.x, cursorCoords.y, coreSize, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.95)';
-        ctx.fill();
-      } else {
-        // Warm burnt-sienna / copper core matching palette
-        const coreHue = isHovered.current ? 24 : 18;
-
-        ctx.beginPath();
-        ctx.arc(cursorCoords.x, cursorCoords.y, coreSize * (isHovered.current ? 3.0 : 2.0), 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(${coreHue}, 65%, 56%, 0.2)`;
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.arc(cursorCoords.x, cursorCoords.y, coreSize, 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(${coreHue}, 70%, 62%, 0.95)`;
-        ctx.fill();
-      }
-
-      frameId = requestAnimationFrame(animate);
+      rafId = requestAnimationFrame(animate);
     };
 
-    frameId = requestAnimationFrame(animate);
+    rafId = requestAnimationFrame(animate);
 
     return () => {
-      cancelAnimationFrame(frameId);
-      observer.disconnect();
-      window.removeEventListener('resize', handleResize);
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', resize);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mouseover', onMouseOver);
       window.removeEventListener('touchstart', onTouchStart);
