@@ -1,4 +1,7 @@
-﻿import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
+import FolderCard from './FolderCard';
+import FolderModal from './FolderModal';
+import useGridColumns from '../hooks/useGridColumns';
 import {
   IconHtml,
   IconCss,
@@ -27,6 +30,9 @@ import {
 
 export default function Skills() {
   const [activeFilter, setActiveFilter] = useState('all');
+  const [isFolderOpen, setIsFolderOpen] = useState(false);
+  const gridRef = useRef(null);
+  const columns = useGridColumns(gridRef, 4, [activeFilter]);
 
   const techStacks = [
     // Languages
@@ -76,6 +82,11 @@ export default function Skills() {
     ? techStacks
     : techStacks.filter((tech) => tech.category === activeFilter);
 
+  const maxSlots = Math.max(columns * 2, 2);
+  const hasOverflow = filteredStacks.length > maxSlots;
+  const visibleStacks = hasOverflow ? filteredStacks.slice(0, maxSlots - 1) : filteredStacks;
+  const remainingStacks = hasOverflow ? filteredStacks.slice(maxSlots - 1) : [];
+
   const handleMouseMove = (e) => {
     const card = e.currentTarget;
     const rect = card.getBoundingClientRect();
@@ -105,9 +116,9 @@ export default function Skills() {
         ))}
       </div>
 
-      {/* Tech Stacks Grid */}
-      <div className="tech-grid reveal">
-        {filteredStacks.map((tech) => (
+      {/* Tech Stacks Grid (2 rows max, remaining inside "All Skills" folder) */}
+      <div ref={gridRef} className="tech-grid reveal">
+        {visibleStacks.map((tech) => (
           <div
             key={tech.id}
             className="glass-card tech-card"
@@ -119,7 +130,39 @@ export default function Skills() {
             <span className="tech-name">{tech.name}</span>
           </div>
         ))}
+
+        {hasOverflow && (
+          <FolderCard
+            title="All Skills"
+            remainingCount={remainingStacks.length}
+            previews={remainingStacks.slice(0, 4).map((tech) => tech.icon)}
+            onClick={() => setIsFolderOpen(true)}
+            variant="skill"
+          />
+        )}
       </div>
+
+      <FolderModal
+        isOpen={isFolderOpen}
+        onClose={() => setIsFolderOpen(false)}
+        title="All Skills"
+        subtitle="Remaining technologies, frameworks & developer tools"
+        count={remainingStacks.length}
+        gridClassName="tech-grid folder-tech-grid"
+      >
+        {remainingStacks.map((tech) => (
+          <div
+            key={tech.id}
+            className="glass-card tech-card"
+            onMouseMove={handleMouseMove}
+          >
+            <div className="tech-icon-wrap">
+              {tech.icon}
+            </div>
+            <span className="tech-name">{tech.name}</span>
+          </div>
+        ))}
+      </FolderModal>
     </section>
   );
 }

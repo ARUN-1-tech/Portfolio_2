@@ -11,6 +11,7 @@ import Contact from './components/Contact';
 import Footer from './components/Footer';
 import CustomCursor from './components/CustomCursor';
 import ParticlesBg from './components/ParticlesBg';
+import IntroLoader from './components/IntroLoader';
 import useScrollReveal from './hooks/useScrollReveal';
 import Lenis from 'lenis';
 
@@ -60,7 +61,7 @@ export default function App() {
     // Fade out loader screen
     const timer = setTimeout(() => {
       setLoading(false);
-    }, 2000);
+    }, 2400);
 
     return () => clearTimeout(timer);
   }, []);
@@ -114,14 +115,14 @@ export default function App() {
 
   return (
     <>
-      {/* 1. Interactive Loading Screen */}
-      <div className={`loader-screen ${!loading ? 'fade-out' : ''}`}>
-        <div className="loader-logo">
-          <span className="text-gradient">ARUN T</span>
-        </div>
-        <div className="loader-progress-bar">
-          <div className="loader-progress" />
-        </div>
+      {/* 1. Interactive Liquid Glassmorphic Entrance Screen */}
+      <IntroLoader isVisible={loading} onSkip={() => setLoading(false)} />
+
+      {/* Ambient Liquid Blobs for Glass Refraction */}
+      <div className="liquid-bg-blobs" aria-hidden="true">
+        <div className="liquid-blob liquid-blob-1" />
+        <div className="liquid-blob liquid-blob-2" />
+        <div className="liquid-blob liquid-blob-3" />
       </div>
 
       {/* 2. Interactive Canvas Particles Background */}
@@ -139,7 +140,7 @@ export default function App() {
 
       {/* 5. Main Portfolio Content Sections */}
       <main>
-        <Hero />
+        <Hero isReady={!loading} />
         <About />
         <Experience />
         <Skills />

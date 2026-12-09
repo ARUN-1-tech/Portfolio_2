@@ -1,15 +1,37 @@
 import React, { useState } from 'react';
-import { Mail, Phone, MapPin, Send } from 'lucide-react';
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Send,
+  Copy,
+  Check,
+  Sparkles,
+  Clock,
+  ArrowUpRight,
+  CheckCircle2,
+} from 'lucide-react';
+import { Github, Linkedin } from './BrandIcons';
 
 export default function Contact() {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     subject: '',
-    message: ''
+    message: '',
   });
 
   const [errors, setErrors] = useState({});
+  const [copiedField, setCopiedField] = useState(null);
+  const [selectedTopic, setSelectedTopic] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+
+  const quickTopics = [
+    'Full-Stack Role',
+    'AI / ML Project',
+    'Freelance Work',
+    'Collaboration',
+  ];
 
   const handleMouseMove = (e) => {
     const card = e.currentTarget;
@@ -20,28 +42,49 @@ export default function Contact() {
     card.style.setProperty('--mouse-y', `${y}px`);
   };
 
+  const handleCopy = async (text, field) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedField(field);
+      setTimeout(() => setCopiedField(null), 2000);
+    } catch {
+      // Clipboard fallback ignored if blocked
+    }
+  };
+
+  const handleTopicSelect = (topic) => {
+    setSelectedTopic(topic);
+    setFormData((prev) => ({
+      ...prev,
+      subject: prev.subject ? prev.subject : `${topic} — Inquiry`,
+    }));
+    if (errors.subject) {
+      setErrors((prev) => ({ ...prev, subject: '' }));
+    }
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
-    // Clear error on change
+    setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) {
-      setErrors({ ...errors, [name]: '' });
+      setErrors((prev) => ({ ...prev, [name]: '' }));
     }
+    if (submitted) setSubmitted(false);
   };
 
   const validate = () => {
     const newErrors = {};
     if (!formData.name.trim()) newErrors.name = 'Name is required';
-    
+
     if (!formData.email.trim()) {
       newErrors.email = 'Email is required';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       newErrors.email = 'Please enter a valid email address';
     }
-    
+
     if (!formData.subject.trim()) newErrors.subject = 'Subject is required';
     if (!formData.message.trim()) newErrors.message = 'Message is required';
-    
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -51,7 +94,7 @@ export default function Contact() {
     if (validate()) {
       const { name, email, subject, message } = formData;
       const mailtoSubject = encodeURIComponent(subject);
-      
+
       const bodyTemplate = `Hi Arun,
 
 ${message}
@@ -61,8 +104,8 @@ ${name}
 Email: ${email}`;
 
       const mailtoBody = encodeURIComponent(bodyTemplate);
-      
-      // Trigger user's native mail client
+      setSubmitted(true);
+
       window.location.href = `mailto:moorthyarun2007@gmail.com?subject=${mailtoSubject}&body=${mailtoBody}`;
     }
   };
@@ -71,81 +114,179 @@ Email: ${email}`;
     <section id="contact" className="section container">
       <div className="section-header reveal">
         <h2>Get In Touch</h2>
-        <p>Feel free to reach out for career opportunities, collaboration, or queries</p>
+        <p>Let&apos;s build something extraordinary together — reach out for opportunities or collaborations</p>
       </div>
 
       <div className="contact-grid">
-        {/* Contact Info */}
+        {/* Left Column: Premium Status + Direct Channels */}
         <div className="contact-info reveal reveal-left">
+          {/* Availability Banner Card */}
+          <div className="glass-card contact-status-card" onMouseMove={handleMouseMove}>
+            <div className="contact-status-top">
+              <span className="contact-availability-pill">
+                <span className="contact-pulse-dot" />
+                Available for Opportunities
+              </span>
+              <span className="contact-response-pill">
+                <Clock size={13} /> &lt; 24h reply
+              </span>
+            </div>
+            <h3 className="contact-status-heading">
+              Let&apos;s talk about your next <span className="text-gradient">project</span>
+            </h3>
+            <p className="contact-status-sub">
+              Open to Full-Stack Engineering roles, AI/Vision prototypes, and impactful product collaborations.
+            </p>
+          </div>
+
+          {/* Email Card with Copy */}
           <div className="glass-card contact-info-card" onMouseMove={handleMouseMove}>
             <div className="contact-info-icon">
-              <Mail size={22} />
+              <Mail size={20} />
             </div>
             <div className="contact-info-text">
               <h4>Email</h4>
-              <p><a href="mailto:moorthyarun2007@gmail.com">moorthyarun2007@gmail.com</a></p>
+              <p>
+                <a href="mailto:moorthyarun2007@gmail.com">moorthyarun2007@gmail.com</a>
+              </p>
             </div>
+            <button
+              type="button"
+              className={`contact-copy-btn ${copiedField === 'email' ? 'copied' : ''}`}
+              onClick={() => handleCopy('moorthyarun2007@gmail.com', 'email')}
+              aria-label="Copy email address"
+              title="Copy email"
+            >
+              {copiedField === 'email' ? <Check size={15} /> : <Copy size={15} />}
+              <span>{copiedField === 'email' ? 'Copied' : 'Copy'}</span>
+            </button>
           </div>
 
+          {/* Phone Card with Copy */}
           <div className="glass-card contact-info-card" onMouseMove={handleMouseMove}>
             <div className="contact-info-icon">
-              <Phone size={22} />
+              <Phone size={20} />
             </div>
             <div className="contact-info-text">
               <h4>Phone</h4>
-              <p><a href="tel:+918778487067">+91 8778487067</a></p>
+              <p>
+                <a href="tel:+918778487067">+91 8778487067</a>
+              </p>
             </div>
+            <button
+              type="button"
+              className={`contact-copy-btn ${copiedField === 'phone' ? 'copied' : ''}`}
+              onClick={() => handleCopy('+918778487067', 'phone')}
+              aria-label="Copy phone number"
+              title="Copy phone"
+            >
+              {copiedField === 'phone' ? <Check size={15} /> : <Copy size={15} />}
+              <span>{copiedField === 'phone' ? 'Copied' : 'Copy'}</span>
+            </button>
           </div>
 
+          {/* Location Card */}
           <div className="glass-card contact-info-card" onMouseMove={handleMouseMove}>
             <div className="contact-info-icon">
-              <MapPin size={22} />
+              <MapPin size={20} />
             </div>
             <div className="contact-info-text">
               <h4>Location</h4>
-              <p>Gobichettipalayam, Erode, TamilNadu</p>
+              <p>Gobichettipalayam, Erode, Tamil Nadu</p>
             </div>
+          </div>
+
+          {/* Quick Social Connect Row */}
+          <div className="contact-socials-row">
+            <a
+              href="https://github.com/ARUN-1-tech"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="glass-card contact-social-pill"
+              onMouseMove={handleMouseMove}
+            >
+              <Github size={16} />
+              <span>GitHub</span>
+              <ArrowUpRight size={14} className="contact-social-arrow" />
+            </a>
+            <a
+              href="https://linkedin.com/in/arun-t-84b61b328"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="glass-card contact-social-pill"
+              onMouseMove={handleMouseMove}
+            >
+              <Linkedin size={16} />
+              <span>LinkedIn</span>
+              <ArrowUpRight size={14} className="contact-social-arrow" />
+            </a>
           </div>
         </div>
 
-        {/* Contact Form */}
+        {/* Right Column: Premium Liquid Glassmorphic Contact Form */}
         <div className="glass-card contact-form-container reveal reveal-right" onMouseMove={handleMouseMove}>
-          <form className="contact-form" onSubmit={handleSubmit}>
-            <div className="form-group">
-              <label htmlFor="name" className="form-label">Name</label>
-              <input 
-                type="text" 
-                id="name" 
-                name="name" 
-                className="form-input" 
-                value={formData.name}
-                onChange={handleChange}
-                placeholder="John Doe"
-              />
-              {errors.name && <span className="form-error">{errors.name}</span>}
+          <div className="contact-form-header">
+            <div className="contact-form-badge">
+              <Sparkles size={14} /> Direct Message
             </div>
+            <h3>Send a Message</h3>
+          </div>
 
-            <div className="form-group">
-              <label htmlFor="email" className="form-label">Email</label>
-              <input 
-                type="email" 
-                id="email" 
-                name="email" 
-                className="form-input" 
-                value={formData.email}
-                onChange={handleChange}
-                placeholder="john@example.com"
-              />
-              {errors.email && <span className="form-error">{errors.email}</span>}
+          {/* Quick Topic Chips */}
+          <div className="contact-topics">
+            <span className="contact-topics-label">Quick Topic:</span>
+            <div className="contact-topics-list">
+              {quickTopics.map((topic) => (
+                <button
+                  key={topic}
+                  type="button"
+                  className={`contact-topic-chip ${selectedTopic === topic ? 'active' : ''}`}
+                  onClick={() => handleTopicSelect(topic)}
+                >
+                  {topic}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <form className="contact-form" onSubmit={handleSubmit} noValidate>
+            <div className="contact-form-row">
+              <div className="form-group">
+                <label htmlFor="name" className="form-label">Name</label>
+                <input
+                  type="text"
+                  id="name"
+                  name="name"
+                  className="form-input"
+                  value={formData.name}
+                  onChange={handleChange}
+                  placeholder="John Doe"
+                />
+                {errors.name && <span className="form-error">{errors.name}</span>}
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="email" className="form-label">Email</label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  className="form-input"
+                  value={formData.email}
+                  onChange={handleChange}
+                  placeholder="john@example.com"
+                />
+                {errors.email && <span className="form-error">{errors.email}</span>}
+              </div>
             </div>
 
             <div className="form-group">
               <label htmlFor="subject" className="form-label">Subject</label>
-              <input 
-                type="text" 
-                id="subject" 
-                name="subject" 
-                className="form-input" 
+              <input
+                type="text"
+                id="subject"
+                name="subject"
+                className="form-input"
                 value={formData.subject}
                 onChange={handleChange}
                 placeholder="Collaboration Proposal"
@@ -154,11 +295,14 @@ Email: ${email}`;
             </div>
 
             <div className="form-group">
-              <label htmlFor="message" className="form-label">Message</label>
-              <textarea 
-                id="message" 
-                name="message" 
-                className="form-textarea" 
+              <div className="form-label-row">
+                <label htmlFor="message" className="form-label">Message</label>
+                <span className="form-char-count">{formData.message.length} chars</span>
+              </div>
+              <textarea
+                id="message"
+                name="message"
+                className="form-textarea"
                 value={formData.message}
                 onChange={handleChange}
                 placeholder="Hi Arun, I would love to connect and discuss..."
@@ -166,7 +310,14 @@ Email: ${email}`;
               {errors.message && <span className="form-error">{errors.message}</span>}
             </div>
 
-            <button type="submit" className="btn btn-primary" style={{ alignSelf: 'flex-start' }}>
+            {submitted && (
+              <div className="contact-success-banner">
+                <CheckCircle2 size={18} />
+                <span>Opening your email client with the prepared message!</span>
+              </div>
+            )}
+
+            <button type="submit" className="btn btn-primary contact-submit-btn">
               <Send size={18} /> Send Message
             </button>
           </form>

@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowRight, Mail } from 'lucide-react';
+import { ArrowRight, Mail, Sparkles } from 'lucide-react';
 import { Github, Linkedin } from './BrandIcons';
 
-export default function Hero() {
+export default function Hero({ isReady = true }) {
   const [text, setText] = useState('');
   const [wordIndex, setWordIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -63,19 +63,25 @@ export default function Hero() {
 
   return (
     <section id="hero" className="section container">
-      <div className="hero-content reveal">
-        <span className="hero-subtitle">Hello World, I'm</span>
-        <h1 className="hero-title">
+      <div className={`hero-content ${isReady ? 'hero-entered' : 'hero-entering'}`}>
+        <div className="hero-glass-badge hero-stagger hero-stagger-1">
+          <span className="hero-badge-dot" />
+          <Sparkles size={14} />
+          <span>Full-Stack &amp; AI Engineering Portfolio</span>
+        </div>
+
+        <span className="hero-subtitle hero-stagger hero-stagger-2">Hello World, I'm</span>
+        <h1 className="hero-title hero-stagger hero-stagger-3">
           <span className="text-gradient">ARUN T</span>
         </h1>
-        <div className="hero-tagline">
+        <div className="hero-tagline hero-stagger hero-stagger-4">
           I'm a <span style={{ borderRight: '2px solid hsl(var(--accent-glow))', paddingRight: '4px', animation: 'blink 0.8s infinite' }}>{text}</span>
         </div>
-        <p className="hero-desc">
+        <p className="hero-desc hero-stagger hero-stagger-5">
           Building AI-powered applications and scalable web solutions with a passion for innovation and real-world problem solving.
         </p>
         
-        <div className="hero-buttons">
+        <div className="hero-buttons hero-stagger hero-stagger-6">
           <button 
             className="btn btn-primary"
             onClick={() => handleScrollTo('projects')}
@@ -90,7 +96,7 @@ export default function Hero() {
           </button>
         </div>
 
-        <div className="hero-socials">
+        <div className="hero-socials hero-stagger hero-stagger-7">
           <a href="https://github.com/ARUN-1-tech" target="_blank" rel="noopener noreferrer" className="hero-social-link" aria-label="GitHub">
             <Github size={20} />
           </a>

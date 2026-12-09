@@ -2,6 +2,9 @@ import React, { useState, useRef } from 'react';
 import { ExternalLink, Users, FileText, TrendingUp, Tv, PenTool, Mic, Activity, Swords } from 'lucide-react';
 import { Github } from './BrandIcons';
 import useScrollReveal from '../hooks/useScrollReveal';
+import FolderCard from './FolderCard';
+import FolderModal from './FolderModal';
+import useGridColumns from '../hooks/useGridColumns';
 
 function ProjectCard({ project }) {
   const cardRef = useRef(null);
@@ -68,8 +71,11 @@ function ProjectCard({ project }) {
 
 export default function Projects() {
   const [filter, setFilter] = useState('all');
+  const [isFolderOpen, setIsFolderOpen] = useState(false);
+  const gridRef = useRef(null);
+  const columns = useGridColumns(gridRef, 3, [filter]);
 
-  useScrollReveal([filter]);
+  useScrollReveal([filter, columns]);
 
   const projectsData = [
     {
@@ -150,6 +156,11 @@ export default function Projects() {
     ? projectsData 
     : projectsData.filter(proj => proj.category === filter);
 
+  const maxSlots = Math.max(columns * 2, 2);
+  const hasOverflow = filteredProjects.length > maxSlots;
+  const visibleProjects = hasOverflow ? filteredProjects.slice(0, maxSlots - 1) : filteredProjects;
+  const remainingProjects = hasOverflow ? filteredProjects.slice(maxSlots - 1) : [];
+
   return (
     <section id="projects" className="section container">
       <div className="section-header reveal">
@@ -178,13 +189,38 @@ export default function Projects() {
         </button>
       </div>
 
-      <div className="projects-grid">
-        {filteredProjects.map((project, idx) => (
+      <div ref={gridRef} className="projects-grid">
+        {visibleProjects.map((project) => (
           <div key={project.title} className="reveal">
             <ProjectCard project={project} />
           </div>
         ))}
+
+        {hasOverflow && (
+          <div className="reveal">
+            <FolderCard
+              title="All Projects"
+              remainingCount={remainingProjects.length}
+              previews={remainingProjects.slice(0, 4).map((p) => p.icon)}
+              onClick={() => setIsFolderOpen(true)}
+              variant="project"
+            />
+          </div>
+        )}
       </div>
+
+      <FolderModal
+        isOpen={isFolderOpen}
+        onClose={() => setIsFolderOpen(false)}
+        title="All Projects"
+        subtitle="Remaining full-stack & AI engineering projects"
+        count={remainingProjects.length}
+        gridClassName="projects-grid folder-projects-grid"
+      >
+        {remainingProjects.map((project) => (
+          <ProjectCard key={project.title} project={project} />
+        ))}
+      </FolderModal>
     </section>
   );
 }

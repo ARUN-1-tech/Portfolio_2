@@ -1,4 +1,7 @@
 import React, { useState, useRef } from 'react';
+import FolderCard from './FolderCard';
+import FolderModal from './FolderModal';
+import useGridColumns from '../hooks/useGridColumns';
 import { 
   Award, 
   ExternalLink, 
@@ -126,6 +129,9 @@ function MidCertCard({ item, onOpenModal }) {
 export default function Certifications() {
   const [selectedCert, setSelectedCert] = useState(null);
   const [filter, setFilter] = useState('all');
+  const [isFolderOpen, setIsFolderOpen] = useState(false);
+  const gridRef = useRef(null);
+  const columns = useGridColumns(gridRef, 3, [filter]);
 
   const certificationsList = [
     {
@@ -318,6 +324,11 @@ export default function Certifications() {
     ? certificationsList
     : certificationsList.filter(item => item.category === filter);
 
+  const maxSlots = Math.max(columns * 2, 2);
+  const hasOverflow = filteredItems.length > maxSlots;
+  const visibleItems = hasOverflow ? filteredItems.slice(0, maxSlots - 1) : filteredItems;
+  const remainingItems = hasOverflow ? filteredItems.slice(maxSlots - 1) : [];
+
   return (
     <section id="certifications" className="section container">
       {/* Header */}
@@ -339,16 +350,54 @@ export default function Certifications() {
         ))}
       </div>
 
-      {/* Mid-sized Cards Grid */}
-      <div className="mid-cert-grid reveal">
-        {filteredItems.map(item => (
+      {/* Mid-sized Cards Grid (2 rows max, remaining inside "All Certificates" folder) */}
+      <div ref={gridRef} className="mid-cert-grid reveal">
+        {visibleItems.map(item => (
           <MidCertCard
             key={item.id}
             item={item}
             onOpenModal={(img) => setSelectedCert(img)}
           />
         ))}
+
+        {hasOverflow && (
+          <FolderCard
+            title="All Certificates"
+            remainingCount={remainingItems.length}
+            previews={remainingItems.slice(0, 4).map((item) =>
+              item.images?.[0]?.src ? (
+                <img
+                  key={item.id}
+                  src={item.images[0].src}
+                  alt={item.title}
+                  className="folder-preview-thumb"
+                />
+              ) : (
+                <Award key={item.id} size={18} />
+              )
+            )}
+            onClick={() => setIsFolderOpen(true)}
+            variant="cert"
+          />
+        )}
       </div>
+
+      <FolderModal
+        isOpen={isFolderOpen}
+        onClose={() => setIsFolderOpen(false)}
+        title="All Certificates"
+        subtitle="Remaining verified certifications, hackathons & memberships"
+        count={remainingItems.length}
+        gridClassName="mid-cert-grid folder-cert-grid"
+      >
+        {remainingItems.map(item => (
+          <MidCertCard
+            key={item.id}
+            item={item}
+            onOpenModal={(img) => setSelectedCert(img)}
+          />
+        ))}
+      </FolderModal>
 
       {/* Lightbox Modal */}
       {selectedCert && (
